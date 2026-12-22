@@ -140,4 +140,28 @@ export const ReportUrl = {
   generateReport: backend_url + "/admin/reports/generate",
 };
 
+export const ServiceZoneUrl = {
+  getAll: backend_url + "/admin/service-zones",
+  create: backend_url + "/admin/service-zones",
+  getById: (id) => `${backend_url}/admin/service-zones/${id}`,
+  update: (id) => `${backend_url}/admin/service-zones/${id}`,
+  delete: (id) => `${backend_url}/admin/service-zones/${id}`,
+  getProductPricing: (productId) => `${backend_url}/admin/service-zones/product-pricing/${productId}`,
+  setProductPricing: (productId) => `${backend_url}/admin/service-zones/product-pricing/${productId}`,
+  getZoneProducts: (zoneId) => `${backend_url}/admin/service-zones/${zoneId}/products`,
+  bulkSetZonePricing: (zoneId) => `${backend_url}/admin/service-zones/${zoneId}/bulk-pricing`,
+};
 
+export const FleetUrl = {
+  getPendingRiders: backend_url + "/admin/fleet/riders/pending",
+  getRiderDetails: (id) => `${backend_url}/admin/fleet/riders/${id}`,
+  verifyDocument: (id) => `${backend_url}/admin/fleet/documents/${id}/verify`,
+  updateRiderStatus: (id) => `${backend_url}/admin/fleet/riders/${id}/status`,
+};
+
+export const CreditUrl = {
+  getAccounts: backend_url + "/admin/credit/accounts",
+  updateAccount: (customerId) => `${backend_url}/admin/credit/accounts/${customerId}`,
+  recordRepayment: (customerId) => `${backend_url}/admin/credit/accounts/${customerId}/repay`,
+  getTransactions: (customerId) => `${backend_url}/admin/credit/accounts/${customerId}/transactions`,
+};
