@@ -9,6 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 type CreditStatus = "none" | "pending" | "active" | "paused" | "blocked";
+type CreditAccess = "inherit" | "allow" | "deny";
 
 type CreditRow = {
   _id: string;
@@ -26,6 +27,9 @@ type CreditRow = {
   currentDueDate: string | null;
   isOverdue: boolean;
   applicationNote?: string;
+  creditAccess?: CreditAccess;
+  segmentCreditEnabled?: boolean;
+  creditEnabled?: boolean;
 };
 
 type CreditTx = {
@@ -77,6 +81,7 @@ export default function CustomerCreditPage() {
   const [editLimit, setEditLimit] = useState("");
   const [editCycleDays, setEditCycleDays] = useState("30");
   const [editDueDate, setEditDueDate] = useState("");
+  const [editCreditAccess, setEditCreditAccess] = useState<CreditAccess>("inherit");
   const [saving, setSaving] = useState(false);
 
   const [repaying, setRepaying] = useState<CreditRow | null>(null);
@@ -123,6 +128,7 @@ export default function CustomerCreditPage() {
     setEditLimit(String(row.limit || ""));
     setEditCycleDays(String(row.cycleDays || 30));
     setEditDueDate(row.currentDueDate ? row.currentDueDate.slice(0, 10) : "");
+    setEditCreditAccess(row.creditAccess || "inherit");
   };
 
   const handleSaveEdit = async () => {
@@ -137,6 +143,7 @@ export default function CustomerCreditPage() {
           limit: Number(editLimit) || 0,
           cycleDays: Number(editCycleDays) || 30,
           currentDueDate: editDueDate ? new Date(editDueDate).toISOString() : null,
+          creditAccess: editCreditAccess,
         }),
       });
       const data = await res.json();
@@ -276,6 +283,7 @@ export default function CustomerCreditPage() {
               <tr>
                 <th className="px-4 py-3">Customer</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Visibility</th>
                 <th className="px-4 py-3">Used / Limit</th>
                 <th className="px-4 py-3">Available</th>
                 <th className="px-4 py-3">Due Date</th>
@@ -285,11 +293,11 @@ export default function CustomerCreditPage() {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-gray-500">Loading credit accounts...</td>
+                  <td colSpan={7} className="px-4 py-10 text-center text-gray-500">Loading credit accounts...</td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-gray-500">No credit accounts match your filter.</td>
+                  <td colSpan={7} className="px-4 py-10 text-center text-gray-500">No credit accounts match your filter.</td>
                 </tr>
               ) : (
                 rows.map((row) => (
@@ -305,6 +313,14 @@ export default function CustomerCreditPage() {
                       <span className={`inline-block border px-2 py-0.5 text-[11px] font-mono uppercase font-bold ${badgeClass(row.status, row.isOverdue)}`}>
                         {row.isOverdue ? "Overdue" : row.status}
                       </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-block border px-2 py-0.5 text-[11px] font-mono uppercase font-bold ${row.creditEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-gray-200 bg-gray-100 text-gray-600"}`}>
+                        {row.creditEnabled ? "Visible" : "Hidden"}
+                      </span>
+                      <div className="mt-0.5 text-[10px] font-mono uppercase text-gray-400">
+                        {row.creditAccess && row.creditAccess !== "inherit" ? `Override: ${row.creditAccess}` : "Segment"}
+                      </div>
                     </td>
                     <td className="px-4 py-3 font-medium">
                       {fmtINR(row.usedAmount)} <span className="text-gray-400">/ {fmtINR(row.limit)}</span>
@@ -393,6 +409,18 @@ export default function CustomerCreditPage() {
                   onChange={(e) => setEditDueDate(e.target.value)}
                   className="w-full border border-gray-300 p-2 text-sm"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-mono uppercase text-gray-600">App Visibility</label>
+                <select
+                  value={editCreditAccess}
+                  onChange={(e) => setEditCreditAccess(e.target.value as CreditAccess)}
+                  className="w-full border border-gray-300 p-2 text-sm"
+                >
+                  <option value="inherit">Inherit from Segment ({editing.segmentCreditEnabled ? "ON" : "OFF"})</option>
+                  <option value="allow">Force Show</option>
+                  <option value="deny">Force Hide</option>
+                </select>
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-2">
