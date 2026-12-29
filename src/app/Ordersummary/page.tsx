@@ -7,6 +7,12 @@ import DataTable from "react-data-table-component";
 import { MagnifyingGlassIcon, FunnelIcon } from "@heroicons/react/24/outline";
 import { OrderSummaryUrl } from "@/src/libs/utils/API/endpoints";
 import DateRangePicker from "../../components/Global/DateRangePicker";
+import {
+    ORDER_STATUS_OPTIONS,
+    getOrderStatusBadgeClass,
+    getPaymentStatusBadgeClass,
+    isNeedsReassignment,
+} from "@/src/libs/orderStatuses";
 
 // High-performance static memory cache for product images
 const imageCache = new Map<string, string>();
@@ -286,34 +292,29 @@ export default function OrdersPage() {
             selector: (row: any) => row.status,
             sortable: true,
             cell: (row: any) => (
-                <span className={`border py-0.5 px-2 text-[9px] uppercase font-mono tracking-widest ${
-                    ["delivered", "completed"].includes(row.status?.toLowerCase())
-                        ? "border-green-200 text-green-700 bg-green-50"
-                        : ["cancelled", "rejected"].includes(row.status?.toLowerCase())
-                            ? "border-red-200 text-red-700 bg-red-50"
-                            : ["shipped", "out for delivery"].includes(row.status?.toLowerCase())
-                                ? "border-indigo-200 text-indigo-700 bg-indigo-50"
-                                : "border-yellow-200 text-yellow-700 bg-yellow-50"
-                }`}>
-                    {row.status || "Pending"}
-                </span>
+                <div className="flex flex-col gap-1 py-1">
+                    <span className={`border py-0.5 px-2 text-[9px] uppercase font-mono tracking-widest w-fit ${getOrderStatusBadgeClass(row.status)}`}>
+                        {row.status || "Order Placed"}
+                    </span>
+                    {isNeedsReassignment(row) && (
+                        <span className="border border-amber-300 bg-amber-50 text-amber-800 py-0.5 px-1.5 text-[8px] uppercase font-bold tracking-wider w-fit">
+                            Reassign Vendor
+                        </span>
+                    )}
+                </div>
             ),
-            width: "140px",
+            width: "160px",
         },
         {
             name: "Payment Status",
             selector: (row: any) => row.paymentStatus,
             sortable: true,
             cell: (row: any) => (
-                <span className={`border py-0.5 px-2 text-[9px] uppercase font-mono tracking-widest ${
-                    row.paymentStatus === "Paid"
-                        ? "border-green-200 text-green-700 bg-green-50"
-                        : "border-gray-200 text-gray-500 bg-gray-50"
-                }`}>
+                <span className={`border py-0.5 px-2 text-[9px] uppercase font-mono tracking-widest ${getPaymentStatusBadgeClass(row.paymentStatus)}`}>
                     {row.paymentStatus || "Pending"}
                 </span>
             ),
-            width: "120px",
+            width: "140px",
         },
         {
             name: "Assigned Vendor",
@@ -389,14 +390,11 @@ export default function OrdersPage() {
                             className="pl-9 pr-8 py-2 border border-gray-200 text-xs w-full md:w-44 focus:outline-none focus:border-black appearance-none bg-transparent uppercase cursor-pointer font-mono"
                         >
                             <option value="all">Status: All</option>
-                            <option value="pending">Pending</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="processing">Processing</option>
-                            <option value="packed">Packed</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="out for delivery">Out For Delivery</option>
-                            <option value="delivered">Delivered</option>
-                            <option value="cancelled">Cancelled</option>
+                            {ORDER_STATUS_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value.toLowerCase()}>
+                                    {opt.label}
+                                </option>
+                            ))}
                         </select>
                     </div>
                 </div>

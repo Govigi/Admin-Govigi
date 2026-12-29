@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { XMarkIcon, PhoneIcon } from "@heroicons/react/24/outline";
+import { ORDER_STATUS_OPTIONS, PAYMENT_STATUS_OPTIONS } from "@/src/libs/orderStatuses";
 
 interface OrderDetailsSheetProps {
     isOpen: boolean;
@@ -109,11 +110,9 @@ export default function OrderDetailsSheet({ isOpen, onClose, order, onUpdateStat
                                                 value={orderStatus}
                                                 onChange={(e) => setOrderStatus(e.target.value)}
                                             >
-                                                <option value="Pending">Pending</option>
-                                                <option value="Confirmed">Confirmed</option>
-                                                <option value="Shipped">Shipped</option>
-                                                <option value="Delivered">Delivered</option>
-                                                <option value="Cancelled">Cancelled</option>
+                                                {ORDER_STATUS_OPTIONS.map((opt) => (
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                ))}
                                             </select>
                                         </div>
                                         <div>
@@ -124,8 +123,9 @@ export default function OrderDetailsSheet({ isOpen, onClose, order, onUpdateStat
                                                 value={paymentStatus}
                                                 onChange={(e) => setPaymentStatus(e.target.value)}
                                             >
-                                                <option value="Pending">Pending</option>
-                                                <option value="Paid">Paid</option>
+                                                {PAYMENT_STATUS_OPTIONS.map((opt) => (
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                ))}
                                             </select>
                                         </div>
                                     </div>

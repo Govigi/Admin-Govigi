@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { OrderSummaryUrl } from "@/src/libs/utils/API/endpoints";
+import { PAYMENT_STATUS_OPTIONS } from "@/src/libs/orderStatuses";
 import {
     MagnifyingGlassIcon,
     CheckCircleIcon,
@@ -349,7 +350,7 @@ export default function PaymentsPage() {
                             className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-none text-xs font-mono uppercase focus:border-black focus:ring-0 outline-none transition-colors"
                         />
                     </div>
-                    <IndustrialFilter title="Status" options={['Pending', 'Partial', 'Paid', 'Failed']} selected={statusFilter} onChange={setStatusFilter} />
+                    <IndustrialFilter title="Status" options={PAYMENT_STATUS_OPTIONS.map((opt) => opt.value)} selected={statusFilter} onChange={setStatusFilter} />
                     <IndustrialFilter title="Method" options={['COD', 'Online', 'Wallet']} selected={methodFilter} onChange={setMethodFilter} />
                 </div>
 

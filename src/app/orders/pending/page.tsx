@@ -52,7 +52,7 @@ export default function PendingOrdersPage() {
                         deliverySlot: item.scheduledTimeSlot || item.deliverySlot || item.slot || "Unassigned",
                     }))
                     .filter((item: any) =>
-                        ["pending", "processing", "confirmed"].includes(item.status?.toLowerCase())
+                        ["pending", "order placed", "packed", "processing", "confirmed"].includes(item.status?.toLowerCase())
                     );
 
                 setOrders(normalized);
@@ -85,8 +85,8 @@ export default function PendingOrdersPage() {
 
     // KPI Summary counts
     const kpiSummary = useMemo(() => {
-        const pendingCount = orders.filter(o => o.status.toLowerCase() === "pending").length;
-        const processingCount = orders.filter(o => ["processing", "confirmed"].includes(o.status.toLowerCase())).length;
+        const pendingCount = orders.filter(o => ["pending", "order placed"].includes(o.status.toLowerCase())).length;
+        const processingCount = orders.filter(o => ["packed", "processing", "confirmed"].includes(o.status.toLowerCase())).length;
         const totalValue = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
         return {
             pendingCount,
@@ -155,9 +155,8 @@ export default function PendingOrdersPage() {
                                 className="pl-9 pr-4 py-2 w-full bg-white border border-gray-200 text-xs rounded focus:outline-none focus:ring-1 focus:ring-gray-950 uppercase cursor-pointer"
                             >
                                 <option value="all">All Statuses</option>
-                                <option value="pending">Pending</option>
-                                <option value="confirmed">Confirmed</option>
-                                <option value="processing">Processing</option>
+                                <option value="order placed">Order Placed</option>
+                                <option value="packed">Packed</option>
                             </select>
                         </div>
                     </div>

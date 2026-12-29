@@ -116,7 +116,6 @@ export default function DeliveredOrdersPage() {
                         >
                             <option value="all">All Status</option>
                             <option value="delivered">Delivered</option>
-                            <option value="completed">Completed</option>
                         </select>
                     </div>
 
