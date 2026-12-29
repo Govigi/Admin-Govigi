@@ -6,10 +6,14 @@ import { ArrowLeftIcon, PrinterIcon, PhoneIcon, MapPinIcon, UserIcon, CheckIcon,
 import { OrderSummaryUrl } from "../../../libs/utils/API/endpoints";
 import axios from "axios";
 import Breadcrumbs from "../../../components/Global/Breadcrumbs";
+import {
+  ORDER_STATUS_OPTIONS,
+  ORDER_STEPPER_STEPS,
+  PAYMENT_STATUS_OPTIONS,
+  isNeedsReassignment,
+} from "../../../libs/orderStatuses";
 
-const ORDER_STEPS = ["Pending", "Confirmed", "Shipped", "Delivered"];
 const CANCELLED_STEP = "Cancelled";
-const CUSTOMER_STEPS = ["Order Placed", "Out for Delivery", "Delivered"];
 
 function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <section className={`border border-gray-200 bg-white ${className}`}>{children}</section>;
@@ -232,15 +236,17 @@ export default function OrderDetailsPage() {
     const isPaid = order.paymentStatus === "Paid";
 
     const getStepStatus = (currentStatus: string, stepIndex: number) => {
-        const statusLower = currentStatus?.toLowerCase() || "pending";
-        
+        const statusLower = currentStatus?.toLowerCase() || "order placed";
+
         let currentActiveIdx = 0;
-        if (["shipped", "out for delivery", "out_for_delivery", "dispatched"].includes(statusLower)) {
+        if (statusLower === "packed") {
             currentActiveIdx = 1;
-        } else if (["delivered", "completed"].includes(statusLower)) {
+        } else if (["shipped", "out for delivery", "out_for_delivery", "dispatched"].includes(statusLower)) {
             currentActiveIdx = 2;
+        } else if (["delivered", "completed"].includes(statusLower)) {
+            currentActiveIdx = 3;
         }
-        
+
         if (stepIndex < currentActiveIdx) return "completed";
         if (stepIndex === currentActiveIdx) return "active";
         return "upcoming";
@@ -370,7 +376,7 @@ export default function OrderDetailsPage() {
                                             </div>
                                         ) : (
                                             <div className="relative pl-6 border-l border-gray-200 space-y-6 ml-3">
-                                                {CUSTOMER_STEPS.map((step, idx) => {
+                                                {ORDER_STEPPER_STEPS.map((step, idx) => {
                                                     const status = getStepStatus(order.status, idx);
                                                     const isCompleted = status === "completed";
                                                     const isActive = status === "active";
@@ -420,11 +426,30 @@ export default function OrderDetailsPage() {
                                                 onChange={(e) => handleStatusChange('status', e.target.value)}
                                                 className={selectClass}
                                             >
-                                                {ORDER_STEPS.map(s => <option key={s} value={s}>{s.toUpperCase()}</option>)}
-                                                {!(order.paymentMethod === "Online" && order.paymentStatus === "Paid") && (
-                                                    <option value={CANCELLED_STEP}>{CANCELLED_STEP.toUpperCase()}</option>
+                                                {statusBuffer.status === "Pending" && (
+                                                    <option value="Pending">PENDING (LEGACY)</option>
                                                 )}
+                                                {ORDER_STATUS_OPTIONS.filter(
+                                                    (opt) =>
+                                                        opt.value !== CANCELLED_STEP ||
+                                                        !(order.paymentMethod === "Online" && order.paymentStatus === "Paid")
+                                                ).map((opt) => (
+                                                    <option key={opt.value} value={opt.value}>
+                                                        {opt.label.toUpperCase()}
+                                                    </option>
+                                                ))}
                                             </select>
+                                        </Field>
+
+                                        <Field label="Fulfillment / Sourcing">
+                                            <div className={inputClass}>
+                                                {order.sourcingStatus || "Pending"}
+                                            </div>
+                                            {isNeedsReassignment(order) && (
+                                                <div className="mt-2 border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                                                    Vendor Rejected — Reassign
+                                                </div>
+                                            )}
                                         </Field>
 
                                         <Field label="Payment Status">
@@ -433,13 +458,11 @@ export default function OrderDetailsPage() {
                                                 onChange={(e) => handleStatusChange('paymentStatus', e.target.value)}
                                                 className={selectClass}
                                             >
-                                                <option value="Pending">PENDING</option>
-                                                <option value="Paid">PAID</option>
-                                                <option value="Refund Initiating">REFUND INITIATING</option>
-                                                <option value="Refund Initiated">REFUND INITIATED</option>
-                                                <option value="Refund Processing">REFUND PROCESSING</option>
-                                                <option value="Refunded">REFUNDED</option>
-                                                <option value="Refund Failed">REFUND FAILED</option>
+                                                {PAYMENT_STATUS_OPTIONS.map((opt) => (
+                                                    <option key={opt.value} value={opt.value}>
+                                                        {opt.label.toUpperCase()}
+                                                    </option>
+                                                ))}
                                             </select>
                                         </Field>
                                     </div>

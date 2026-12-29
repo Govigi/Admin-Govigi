@@ -11,6 +11,7 @@ type CustomerType = {
     description: string;
     discountPercentage?: number;
     status: "active" | "inactive";
+    creditEnabled?: boolean;
 };
 
 export default function CustomerSegments() {
@@ -26,6 +27,7 @@ export default function CustomerSegments() {
         description: "",
         discountPercentage: 0 as number | "",
         status: "active" as "active" | "inactive",
+        creditEnabled: false,
     });
 
     const fetchTypes = async () => {
@@ -52,10 +54,11 @@ export default function CustomerSegments() {
                 description: type.description,
                 discountPercentage: type.discountPercentage ?? "",
                 status: type.status,
+                creditEnabled: Boolean(type.creditEnabled === true),
             });
         } else {
             setEditingType(null);
-            setFormData({ typeName: "", description: "", discountPercentage: "", status: "active" });
+            setFormData({ typeName: "", description: "", discountPercentage: "", status: "active", creditEnabled: false });
         }
         setIsModalOpen(true);
     };
@@ -151,6 +154,7 @@ export default function CustomerSegments() {
                                 <th className="py-3 px-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Description</th>
                                 <th className="py-3 px-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Discount</th>
                                 <th className="py-3 px-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Status</th>
+                                <th className="py-3 px-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Credit</th>
                                 <th className="py-3 px-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
                             </tr>
                         </thead>
@@ -170,6 +174,11 @@ export default function CustomerSegments() {
                                             {type.status || 'active'}
                                         </span>
                                     </td>
+                                    <td className="py-3 px-4">
+                                        <span className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${type.creditEnabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-500"}`}>
+                                            {type.creditEnabled ? "ON" : "OFF"}
+                                        </span>
+                                    </td>
                                     <td className="py-3 px-4 text-right">
                                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                             <button onClick={() => openModal(type)} className="text-gray-400 hover:text-black transition-colors">
@@ -184,7 +193,7 @@ export default function CustomerSegments() {
                             ))}
                             {filteredTypes.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400 uppercase tracking-widest">
+                                    <td colSpan={6} className="py-8 text-center text-xs text-gray-400 uppercase tracking-widest">
                                         No segments found
                                     </td>
                                 </tr>
@@ -246,6 +255,15 @@ export default function CustomerSegments() {
                                     </select>
                                 </div>
                             </div>
+                            <label className="flex items-center justify-between border border-gray-200 px-3 py-2.5 cursor-pointer">
+                                <span className="text-xs font-bold text-gray-600 uppercase tracking-widest">Govigi Credit</span>
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(formData.creditEnabled)}
+                                    onChange={(e) => setFormData({ ...formData, creditEnabled: e.target.checked })}
+                                    className="h-4 w-4 accent-[#10b981]"
+                                />
+                            </label>
                             <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100">
                                 <button type="button" onClick={closeModal} className="px-6 py-2 text-xs font-bold uppercase tracking-widest hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors">
                                     Cancel

@@ -164,9 +164,11 @@ const DeliveryDetails = () => {
             className="px-3 py-1 border border-gray-300 rounded-md text-sm text-black"
           >
             <option value="">All Status</option>
-            <option value="completed">Delivered</option>
-            <option value="failed">In Transit</option>
-            <option value="pending">Pending</option>
+            <option value="order placed">Order Placed</option>
+            <option value="packed">Packed</option>
+            <option value="out for delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
           </select>
 
           <input

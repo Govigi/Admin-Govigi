@@ -72,15 +72,23 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    name: "Users",
+    name: "Customers",
     path: "/customers-dashboard",
     icon: UsersIcon,
     subItems: [
-      { name: "Manage Users", path: "/customers-dashboard" },
+      { name: "Manage Customers", path: "/customers-dashboard" },
       { name: "Customer Segments", path: "/customers-dashboard/segments" },
     ],
   },
-  { name: "Delivery Partners", path: "/drivers", icon: TruckIcon },
+  {
+    name: "Delivery Partners",
+    path: "/drivers",
+    icon: TruckIcon,
+    subItems: [
+      { name: "All Delivery Partners", path: "/drivers" },
+      { name: "KYC Verification Desk", path: "/fleet/onboarding" },
+    ],
+  },
   {
     name: "Operations",
     path: "/scheduling",
@@ -88,6 +96,7 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "Delivery Slots", path: "/scheduling" },
       { name: "Geofencing", path: "/geofencing" },
+      { name: "Service Zones", path: "/service-zones" },
     ],
   },
   {
@@ -97,6 +106,7 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "Order Payments", path: "/finance/payments" },
       { name: "Vendor Settlements", path: "/finance/settlements" },
+      { name: "Customer Credit", path: "/finance/credit" },
     ],
   },
   {

@@ -6,6 +6,7 @@ import MapPickerModal from "@/src/components/MapPickerModal";
 import MapSnapshot from "@/src/components/MapSnapshot";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  CreditUrl,
   CustomerManagementUrl,
   CustomerTypesUrl,
 } from "@/src/libs/utils/API/endpoints";
@@ -50,6 +51,7 @@ function CustomerForm() {
     customerContactPerson: "",
     customerContactPersonNumber: "",
     customerStatus: "active",
+    creditAccess: "inherit",
     joinedOn: "",
   });
 
@@ -85,6 +87,7 @@ function CustomerForm() {
           customerContactPerson: data.customerContactPerson || "",
           customerContactPersonNumber: data.customerContactPersonNumber || "",
           customerStatus: data.customerStatus || "active",
+          creditAccess: data.creditAccess || "inherit",
           joinedOn: data.joinedOn || "",
         });
 
@@ -188,10 +191,26 @@ function CustomerForm() {
       body: JSON.stringify(payload),
     })
       .then((res) => res.json())
-      .then((data) => {
+      .then(async (data) => {
         if (data.error) {
           alert("Error: " + data.error);
         } else {
+          if (isEditMode && id) {
+            const token = typeof window !== "undefined" ? localStorage.getItem("admin_token") : "";
+            const creditRes = await fetch(CreditUrl.updateAccount(id), {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token || ""}`,
+              },
+              body: JSON.stringify({ creditAccess: formData.creditAccess }),
+            });
+            if (!creditRes.ok) {
+              const errData = await creditRes.json().catch(() => ({}));
+              alert(errData.message || "Customer saved, but failed to update credit access.");
+              return;
+            }
+          }
           router.push("/customers-dashboard");
         }
       })
@@ -377,15 +396,33 @@ function CustomerForm() {
               Classification & Settings
             </h3>
             {isViewMode ? (
-              <PrimeDetailRow label="Customer Classification" value={formData.customerTypeObject?.typeName || "Standard"} />
+              <div className="space-y-3">
+                <PrimeDetailRow label="Customer Classification" value={formData.customerTypeObject?.typeName || "Standard"} />
+                <PrimeDetailRow label="Govigi Credit Access" value={formData.creditAccess === "allow" ? "Force Show" : formData.creditAccess === "deny" ? "Force Hide" : "Inherit from Segment"} />
+              </div>
             ) : (
-              <PrimeSelect
-                label="Customer Type"
-                name="customerType"
-                value={formData.customerType}
-                onChange={handleChange}
-                options={types.map(t => ({ value: t.id, label: t.name }))}
-              />
+              <div className="space-y-4">
+                <PrimeSelect
+                  label="Customer Type"
+                  name="customerType"
+                  value={formData.customerType}
+                  onChange={handleChange}
+                  options={types.map(t => ({ value: t.id, label: t.name }))}
+                />
+                {isEditMode && (
+                  <PrimeSelect
+                    label="Govigi Credit Access"
+                    name="creditAccess"
+                    value={formData.creditAccess}
+                    onChange={handleChange}
+                    options={[
+                      { value: "inherit", label: "Inherit from Segment" },
+                      { value: "allow", label: "Force Show" },
+                      { value: "deny", label: "Force Hide" },
+                    ]}
+                  />
+                )}
+              </div>
             )}
           </PrimeCard>
         </div>
