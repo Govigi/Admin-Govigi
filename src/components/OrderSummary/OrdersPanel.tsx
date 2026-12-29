@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { getOrderStatusBadgeClass } from "@/src/libs/orderStatuses";
 
 interface OrdersPanelProps {
     orders: any[];
@@ -13,28 +14,7 @@ interface OrdersPanelProps {
     selectionEnabled?: boolean;
 }
 
-const getStatusStyle = (status: string) => {
-    switch (status?.toLowerCase()) {
-        case "pending":
-        case "order placed":
-            return "bg-yellow-50 text-yellow-700 border-yellow-200/80";
-        case "confirmed":
-        case "processing":
-        case "packed":
-            return "bg-blue-50 text-blue-700 border-blue-200/80";
-        case "shipped":
-        case "out for delivery":
-            return "bg-indigo-50 text-indigo-700 border-indigo-200/80";
-        case "delivered":
-        case "completed":
-            return "bg-green-50 text-green-700 border-green-200/80";
-        case "cancelled":
-        case "rejected":
-            return "bg-red-50 text-red-700 border-red-200/80";
-        default:
-            return "bg-gray-50 text-gray-700 border-gray-200/80";
-    }
-};
+const getStatusStyle = (status: string) => getOrderStatusBadgeClass(status);
 
 export default function OrdersPanel({
     orders,

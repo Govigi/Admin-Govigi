@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ReportUrl, CategoryManagementUrl } from "@/src/libs/utils/API/endpoints";
+import { ORDER_STATUS_OPTIONS } from "@/src/libs/orderStatuses";
 
 export default function StockDetails() {
   const [reportType, setReportType] = useState("sales");
@@ -266,11 +267,9 @@ export default function StockDetails() {
                 className="w-full bg-white border border-gray-200 text-gray-900 text-xs rounded p-2 focus:outline-none focus:ring-1 focus:ring-gray-950"
               >
                 <option value="">All Statuses</option>
-                <option value="Pending">Pending</option>
-                <option value="Order Placed">Order Placed</option>
-                <option value="Out for Delivery">Out for Delivery</option>
-                <option value="Delivered">Delivered</option>
-                <option value="Cancelled">Cancelled</option>
+                {ORDER_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </select>
             </div>
           )}
